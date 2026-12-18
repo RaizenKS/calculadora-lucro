@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de lucro ML e Shopee</title>
+<meta name="claude:search" content="Calculadora de margem de lucro para vendedores do Mercado Livre e da Shopee. A pessoa informa o produto, o custo e o preço de venda, e vê lado a lado o faturamento, as comissões, as taxas fixas, o frete, os impostos (Simples Nacional, MEI ou Lucro Presumido) e o lucro líquido de cada marketplace. Tem preço sugerido para uma margem alvo e lista de produtos salvos. Visual escuro com números grandes e barras de composição do preço.">
+<meta name="theme-color" content="#1a0f1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lucro ML/Shopee">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--panel:#24162b;--line:#3a2843;--ink:#fbf6fc;--mute:#b9a8c6;--rose:#ff8fa3;--dusk:#8f7aa8;--ml:#ffe14d;--sp:#ff6a3d;--good:#7be0b0;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif}
+header{max-width:1240px;margin:auto;padding:28px 16px 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0}
+header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin:0 0 14px;background:var(--panel)}
+legend{padding:0 6px;font-weight:600;font-size:15px}
+legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.row.one{grid-template-columns:minmax(0,1fr)}
+label{display:block;font-size:13px;color:var(--mute)}
+label span{display:block;margin-bottom:4px}
+input,select{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:#150b19;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink);font-size:14px}
+.chk input{width:20px;min-height:20px;accent-color:var(--rose)}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.price{border-color:var(--rose)}
+.price input#preco{font-size:28px;font-family:"Inter Tight";font-weight:500;padding:8px 12px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#2f1e38;color:var(--ink);cursor:pointer}
+button.main{background:var(--rose);color:#1a0f1f;border-color:var(--rose)}
+.res{display:grid;gap:18px;position:sticky;top:12px}
+@media(max-width:900px){.res{position:static}}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:620px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 2px;font-size:20px;font-weight:500;display:flex;align-items:center;gap:8px}
+.card h2 i{width:14px;height:14px;border-radius:4px}
+.lbl{font-size:13px;color:var(--mute)}
+.big{font-size:clamp(36px,5vw,48px);font-weight:700;line-height:1.05;margin:8px 0 2px}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.kp div{background:#150b19;border-radius:10px;padding:8px 10px}
+.kp b{display:block;font-size:17px;font-family:"Inter Tight";font-weight:500}
+.bar{display:flex;height:16px;border-radius:6px;overflow:hidden;margin:12px 0 6px;background:#150b19}
+.bar span{height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+td{padding:6px 0;border-top:1px solid var(--line)}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.sub td{color:var(--mute);font-size:13px;padding:3px 0 3px 14px;border-top:0}
+tr.tot td{font-weight:600}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.win{font-size:15px;background:#2f1e38;border-left:4px solid var(--rose);padding:12px 14px;border-radius:10px;margin:0}
+.saved{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.saved h2{margin:0 0 8px;font-size:18px;font-weight:500}
+.saved ul{list-style:none;margin:0;padding:0}
+.saved li{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0;flex-wrap:wrap}
+.saved li button{min-height:36px;padding:0 10px;font-weight:500}
+.dock{display:none}
+@media(max-width:900px){.dock{display:flex;position:fixed;left:0;right:0;bottom:0;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#120a16ee;border-top:1px solid var(--line);backdrop-filter:blur(6px);z-index:5}
+.dock a{flex:1;color:var(--ink);text-decoration:none;font-size:13px;background:var(--panel);border-radius:10px;padding:6px 10px}
+.dock b{display:block;font-size:18px;font-family:"Inter Tight"}
+body{padding-bottom:80px}}
+footer{max-width:1240px;margin:auto;padding:8px 16px 40px;color:var(--mute);font-size:13px}
+footer a{color:var(--rose)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Quanto sobra de cada venda</h1>
+    <p>Coloque o produto, o custo e o preço de venda: o app mostra faturamento, taxas do Mercado Livre e da Shopee, impostos e o lucro que fica no seu bolso.</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button id="salvar" class="main" type="button">Salvar produto</button>
+    <button id="limpar" type="button">Novo</button>
+  </div>
+</header>
+
+<main>
+<form id="f" autocomplete="off">
+  <fieldset>
+    <legend>Produto</legend>
+    <div class="row">
+      <label style="grid-column:1/-1"><span>Nome do produto</span><input id="nome" placeholder="Ex.: Fone de ouvido" value="Fone de ouvido (exemplo)"></label>
+      <label><span>Custo do produto (R$)</span><input id="custo" inputmode="decimal" value="35,00"></label>
+      <label><span>Quantidade vendida</span><input id="qtd" inputmode="numeric" value="1"></label>
+      <label><span>Embalagem (R$/un)</span><input id="emb" inputmode="decimal" value="1,50"></label>
+      <label><span>Outros custos (R$/un)</span><input id="outros" inputmode="decimal" value="0"></label>
+      <label><span>Peso com embalagem (kg)</span><input id="mlPeso" inputmode="decimal" value="0,8"></label>
+      <label><span>Altura da caixa (cm)</span><input id="altura" inputmode="decimal" placeholder="opcional"></label>
+      <label><span>Largura da caixa (cm)</span><input id="largura" inputmode="decimal" placeholder="opcional"></label>
+      <label><span>Comprimento da caixa (cm)</span><input id="comp" inputmode="decimal" placeholder="opcional"></label>
+      <p class="hint" id="pesoInfo" style="grid-column:1/-1;margin:0"></p>
+      <label><span>Devoluções (% das vendas)</span><input id="devPct" inputmode="decimal" value="0"></label>
+      <label><span>Custo de cada devolução (R$)</span><input id="devCusto" inputmode="decimal" value="0"></label>
+    </div>
+    <p class="hint">Devoluções: ex. 3% das vendas voltam e cada uma custa R$ 20 de frete e perda → R$ 0,60 por unidade vendida.</p>
+  </fieldset>
+
+  <fieldset class="price">
+    <legend>Preço de venda</legend>
+    <div class="row">
+      <label><span>Mercado Livre (R$)</span><input id="preco" inputmode="decimal" value="89,00"></label>
+      <label><span>Shopee (R$)</span><input id="precoSp" inputmode="decimal" placeholder="igual ao ML"></label>
+      <label style="grid-column:1/-1"><span>Margem que você quer (%)</span><input id="alvo" inputmode="decimal" value="20"></label>
+    </div>
+    <p class="hint">Deixe o preço da Shopee vazio para usar o mesmo do Mercado Livre.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend><b style="background:var(--ml)"></b>Mercado Livre</legend>
+    <div class="row">
+      <label><span>Categoria (comissão aprox.)</span>
+        <select id="mlCat">
+          <option value="">Digitar a comissão</option>
+          <option value="13">Eletrônicos, áudio e vídeo</option>
+          <option value="12">Celulares e informática</option>
+          <option value="14">Moda, roupas e calçados</option>
+          <option value="13.5">Beleza e cuidado pessoal</option>
+          <option value="13">Casa, móveis e decoração</option>
+          <option value="14">Brinquedos e bebês</option>
+          <option value="14">Esportes e fitness</option>
+          <option value="11.5">Autopeças e acessórios veículos</option>
+          <option value="11.5">Ferramentas e construção</option>
+          <option value="14">Alimentos e bebidas</option>
+        </select></label>
+      <label><span>Tipo de anúncio</span>
+        <select id="mlTipo"><option value="c">Clássico</option><option value="p">Premium</option></select></label>
+      <label><span>Comissão (%)</span><input id="mlCom" inputmode="decimal" value="13"></label>
+      <label><span>Forma de envio</span>
+        <select id="mlEnvio"><option value="me">Full, Coleta ou Agência</option><option value="flex">Flex ou envio próprio</option></select></label>
+      <label><span>Sua reputação</span>
+        <select id="mlRep"><option value="verde">Verde / MercadoLíder / sem reputação</option><option value="amarela">Amarela</option><option value="laranja">Laranja ou vermelha</option></select></label>
+      <label><span>Custo fixo por unidade (R$)</span><input id="mlFixo" inputmode="decimal" placeholder="automático"></label>
+      <label><span>Frete pago por você (R$)</span><input id="mlFrete" inputmode="decimal" placeholder="automático (tabela)"></label>
+      <label><span>Mercado Ads (% da venda)</span><input id="ads" inputmode="decimal" value="0"></label>
+      <label><span>Armazenagem Full (R$/un)</span><input id="mlFull" inputmode="decimal" value="0"></label>
+      <label style="grid-column:1/-1"><span>Antecipação no Mercado Pago (% do que você recebe)</span><input id="mlAntec" inputmode="decimal" value="0"></label>
+    </div>
+    <p class="hint">Comissão: Clássico de 10% a 14% e Premium de 15% a 19% (com parcelamento sem juros), conforme a categoria; os valores da lista são aproximados — confira a sua no Simulador de custos do ML. Envio: desde 02/03/2026, em Full, Coleta e Agência não há mais custo fixo; você paga o custo de envio da tabela de peso × preço (vigente desde 24/08/2026), calculado aqui sozinho. Use o maior entre o peso real e o peso cúbico (A × L × P em cm ÷ 6000). Abaixo de R$ 19 o envio é no máximo metade do preço. Flex/envio próprio: custo fixo de R$ 6,25 a R$ 7,75 abaixo de R$ 79. Deixe os campos vazios para o cálculo automático ou digite o valor do simulador.<br>Full: armazenagem por dia e por unidade de R$ 0,007 (pequeno) a R$ 0,107 (extragrande). Antecipação: a taxa só aparece no app do Mercado Pago.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend><b style="background:var(--sp)"></b>Shopee</legend>
+    <div class="row">
+      <label><span>Você vende como</span>
+        <select id="spConta"><option value="cnpj">CNPJ</option><option value="cpf">CPF</option></select></label>
+      <label><span>Comissão (%)</span><input id="spCom" inputmode="decimal" placeholder="automático"></label>
+      <label><span>Tarifa fixa por item (R$)</span><input id="spFixo" inputmode="decimal" placeholder="automático"></label>
+      <label><span>Frete pago por você (R$)</span><input id="spFrete" inputmode="decimal" value="0"></label>
+      <label><span>Shopee Ads (% da venda)</span><input id="spAds" inputmode="decimal" value="0"></label>
+      <label><span>Campanha / data especial (%)</span><input id="spCamp" inputmode="decimal" value="0"></label>
+      <label style="grid-column:1/-1"><span>Afiliados / Shopee Vídeo (% da venda)</span><input id="spAfil" inputmode="decimal" value="0"></label>
+      <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="spCpf450"> Só CPF: a loja já passou de 450 pedidos em 90 dias (+R$ 3 por item)</label>
+    </div>
+    <p class="hint">Tabela oficial da Shopee (desde 01/03/2026, valor fixo atualizado em 01/10/2026), calculada sozinha pelo preço: até R$ 79,99 → 20% + R$ 4,50 (abaixo de R$ 9, o fixo é metade do preço); R$ 80–99,99 → 14% + R$ 16; R$ 100–199,99 → 14% + R$ 20; a partir de R$ 200 → 14% + R$ 26. A comissão já inclui o frete grátis e a taxa de transação, não tem mais teto de R$ 100 e não muda por categoria; o peso não muda o custo (só não cadastre peso menor que o real, senão a Shopee cobra a diferença). CPF: mesma tabela, +R$ 3 depois de passar de 450 pedidos em 90 dias. Campanhas: a taxa não é publicada oficialmente (blogs citam 2,5% a 3,5%). Afiliados: a comissão padrão (3%) é paga pela Shopee; você só paga a Comissão Extra que escolher. Devolução por culpa do vendedor: frete + R$ 15.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Impostos</legend>
+    <div class="row">
+      <label style="grid-column:1/-1"><span>Regime</span>
+        <select id="reg">
+          <option value="sn">Simples Nacional</option>
+          <option value="mei">MEI</option>
+          <option value="lp">Lucro Presumido</option>
+          <option value="pf">Sem imposto (CPF)</option>
+        </select></label>
+    </div>
+    <div class="row" id="boxSn" style="margin-top:10px">
+      <label><span>Faturamento últimos 12 meses (R$)</span><input id="snRbt" inputmode="decimal" placeholder="ex.: 150000"></label>
+      <label><span>Alíquota efetiva (%)</span><input id="snAliq" inputmode="decimal" value="4"></label>
+    </div>
+    <div class="row" id="boxMei" style="margin-top:10px">
+      <label><span>DAS mensal (R$)</span><input id="meiDas" inputmode="decimal" value="82,05"></label>
+      <label><span>Vendas por mês</span><input id="meiVendas" inputmode="numeric" value="100"></label>
+    </div>
+    <div class="row" id="boxLp" style="margin-top:10px">
+      <label><span>ICMS (%)</span><input id="lpIcms" inputmode="decimal" value="18"></label>
+      <label><span>PIS (%)</span><input id="lpPis" inputmode="decimal" value="0,65"></label>
+      <label><span>COFINS (%)</span><input id="lpCofins" inputmode="decimal" value="3"></label>
+      <label><span>IRPJ (%)</span><input id="lpIrpj" inputmode="decimal" value="1,2"></label>
+      <label><span>CSLL (%)</span><input id="lpCsll" inputmode="decimal" value="1,08"></label>
+      <label><span>Outros (%)</span><input id="lpOutros" inputmode="decimal" value="0"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label id="boxDifal"><span>DIFAL (% da venda)</span><input id="difal" inputmode="decimal" value="0"></label>
+      <label><span>ICMS-ST (R$/un)</span><input id="icmsSt" inputmode="decimal" value="0"></label>
+    </div>
+    <p class="hint">DIFAL (só Lucro Presumido/Real): diferença de ICMS em vendas a consumidor de outro estado; coloque a média das suas vendas. No Simples e no MEI não se cobra DIFAL na venda (STF, ADI 5469). ICMS-ST: imposto já cobrado antes em alguns produtos (cosméticos, autopeças, eletrônicos), normalmente pago na compra. CBS/IBS da reforma tributária: em 2026 é só teste, sem pagamento.</p>
+    <p class="hint" id="impHint"></p>
+  </fieldset>
+</form>
+
+<section class="res" aria-live="polite">
+  <div class="cards">
+    <article class="card" id="cardMl"></article>
+    <article class="card" id="cardSp"></article>
+  </div>
+  <p class="win" id="win"></p>
+  <div class="saved">
+    <h2>Produtos salvos</h2>
+    <ul id="lista"></ul>
+  </div>
+</section>
+</main>
+
+<nav class="dock" aria-label="Resumo">
+  <a href="#cardMl"><span>Lucro Mercado Livre</span><b id="dMl">–</b></a>
+  <a href="#cardSp"><span>Lucro Shopee</span><b id="dSp">–</b></a>
+</nav>
+
+<footer>As taxas dos marketplaces mudaram várias vezes em 2026: todos os percentuais e valores são editáveis. Confira na sua Central do Vendedor do <a href="https://www.mercadolivre.com.br/landing/custos-de-venda">Mercado Livre</a> e da <a href="https://seller.shopee.com.br/edu/">Shopee</a>. Os impostos são uma estimativa; confirme a alíquota com o seu contador.</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const n = id => { const v = String($(id).value).trim().replace(/\./g, m => m).replace(/\s/g,''); if (!v) return NaN; const s = v.includes(',') ? v.replace(/\./g,'').replace(',', '.') : v; return parseFloat(s); };
+const z = id => { const x = n(id); return isFinite(x) ? x : 0; };
+const brl = x => (x < 0 ? '−' : '') + 'R$ ' + Math.abs(x).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+const pct = x => (isFinite(x) ? x.toLocaleString('pt-BR', {minimumFractionDigits:1, maximumFractionDigits:1}) : '0') + '%';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Simples Nacional, Anexo I (comércio) — LC 123/2006 com redação da LC 155/2016
+// [teto RBT12, alíquota nominal %, parcela a deduzir, repartição do DAS: CPP, ICMS, COFINS, IRPJ, CSLL, PIS]
+const ANEXO1 = [
+  [180000, 4, 0, [41.5, 34, 12.74, 5.5, 3.5, 2.76]],
+  [360000, 7.3, 5940, [41.5, 34, 12.74, 5.5, 3.5, 2.76]],
+  [720000, 9.5, 13860, [42, 33.5, 12.74, 5.5, 3.5, 2.76]],
+  [1800000, 10.7, 22500, [42, 33.5, 12.74, 5.5, 3.5, 2.76]],
+  [3600000, 14.3, 87300, [42, 33.5, 12.74, 5.5, 3.5, 2.76]],
+  [4800000, 19, 378000, [42.1, 0, 28.27, 13.5, 10, 6.13]]
+];
+const TRIB = ['CPP (INSS patronal)', 'ICMS', 'COFINS', 'IRPJ', 'CSLL', 'PIS'];
+function simples(){
+  const rbt = z('snRbt');
+  if (rbt > 0) {
+    const i = ANEXO1.findIndex(f => rbt <= f[0]), f = ANEXO1[i < 0 ? 5 : i];
+    return {aliq: Math.max(0, (rbt * f[1] / 100 - f[2]) / rbt * 100), rep: f[3], faixa: (i < 0 ? 6 : i + 1), auto: true};
+  }
+  return {aliq: z('snAliq'), rep: ANEXO1[0][3], faixa: 1, auto: false};
+}
+const COL = {custo:'#8f7aa8', taxas:'#ffe14d', frete:'#5fb3ff', imp:'#ff8fa3', ads:'#c58cff', lucro:'#7be0b0'};
+
+// Custo de envio ML (Full, Coleta, Agência), reputação verde — tabela vigente desde 24/08/2026
+// colunas de preço: <19, 19–48,99, 49–78,99, 79–99,99, 100–119,99, 120–149,99, 150–199,99, ≥200
+const ML_PRECO = [19, 49, 79, 100, 120, 150, 200];
+const ML_ENVIO = [
+  [0.3, 5.65,6.85,8.15,12.95,14.95,16.95,19.05,21.65],
+  [0.5, 5.95,6.95,8.25,13.85,16.15,18.15,20.45,23.25],
+  [1,   6.05,7.15,8.45,14.45,16.85,19.05,21.35,24.45],
+  [1.5, 6.15,7.35,8.65,14.75,17.15,19.45,21.75,25.45],
+  [2,   6.25,7.45,8.75,15.05,17.65,19.85,22.25,25.55],
+  [3,   6.35,8.65,9.15,16.45,19.15,21.65,24.35,27.05],
+  [4,   6.45,8.75,9.75,17.85,20.75,23.35,26.35,29.25],
+  [5,   6.55,8.85,10.25,19.75,22.85,26.05,29.25,32.45],
+  [6,   6.65,8.95,10.35,25.95,29.15,33.35,36.45,40.85],
+  [7,   6.75,9.05,10.45,27.55,31.65,36.75,40.85,45.25],
+  [8,   6.85,9.25,10.55,29.45,34.35,39.25,44.15,49.35],
+  [9,   6.95,9.35,10.65,30.25,35.25,40.35,45.35,50.75],
+  [10,  7.05,9.45,10.85,38.25,45.05,51.95,58.75,65.85],
+  [11,  7.05,9.65,11.05,41.65,48.55,55.45,62.35,69.35],
+  [13,  7.15,10.05,11.45,42.55,49.75,56.85,63.85,70.95],
+  [15,  7.25,10.25,11.65,45.55,52.95,60.55,68.15,75.65],
+  [17,  7.35,10.45,11.85,48.95,56.55,64.05,71.35,79.35],
+  [20,  7.45,10.65,12.05,55.15,64.35,73.55,82.75,91.95],
+  [25,  7.65,11.05,12.25,64.55,75.75,85.45,96.25,106.85],
+  [30,  7.75,11.25,12.45,66.45,76.05,86.25,97.15,107.85]
+];
+// reputação amarela / laranja-vermelha: valores aproximados a partir das tabelas publicadas
+const ML_REP = {verde:[1,1], amarela:[1.143,1.2], laranja:[1.43,2]};
+function mlEnvioTabela(p){
+  const kg = Math.max(0, pesoUsado());
+  const row = ML_ENVIO.find(r => kg <= r[0]) || ML_ENVIO[ML_ENVIO.length - 1];
+  const col = ML_PRECO.findIndex(x => p < x);
+  let v = row[1 + (col < 0 ? 7 : col)] * ML_REP[$('mlRep').value][p < 79 ? 0 : 1];
+  if (p < 19) v = Math.min(v, p / 2);
+  return v;
+}
+// Shopee: comissão por faixa de preço (Central de Educação do Vendedor, art. 26839) → [percentual, valor fixo]
+function spTarifa(p){
+  if (p < 80) return [0.20, p < 9 ? p / 2 : 4.5];
+  if (p < 100) return [0.14, 16];
+  if (p < 200) return [0.14, 20];
+  return [0.14, 26];
+}
+// peso considerado = maior entre o peso real e o peso cúbico (A × L × P ÷ 6000)
+function pesoCubico(){ return z('altura') * z('largura') * z('comp') / 6000; }
+function pesoUsado(){ return Math.max(z('mlPeso'), pesoCubico()); }
+
+function mlFixo(p){
+  if (isFinite(n('mlFixo'))) return n('mlFixo');
+  if ($('mlEnvio').value === 'me' || p >= 79) return 0;
+  return p < 19 ? Math.min(6.25, p / 2) : p < 49 ? 6.65 : 7.75;
+}
+function mlFrete(p){
+  if (isFinite(n('mlFrete'))) return n('mlFrete');
+  return $('mlEnvio').value === 'me' ? mlEnvioTabela(p) : 0;
+}
+
+function impBase(p){
+  const r = $('reg').value;
+  if (r === 'sn') { const s = simples(), t = p * s.aliq / 100; return TRIB.map((k,i) => [k, t * s.rep[i] / 100]); }
+  if (r === 'mei') return [['DAS do MEI (rateado por venda)', z('meiDas') / Math.max(1, z('meiVendas'))]];
+  if (r === 'lp') return [['ICMS','lpIcms'],['PIS','lpPis'],['COFINS','lpCofins'],['IRPJ','lpIrpj'],['CSLL','lpCsll'],['Outros','lpOutros']].map(([k,id]) => [k, p * z(id) / 100]);
+  return [];
+}
+function impostos(p){
+  const r = $('reg').value, itens = impBase(p);
+  if (r === 'lp') itens.push(['DIFAL', p * z('difal') / 100]);
+  itens.push(['ICMS-ST', z('icmsSt')]);
+  const it = itens.filter(x => x[1] > 0);
+  return {total: it.reduce((s,x) => s + x[1], 0), itens: it};
+}
+
+function calc(kind, p){
+  const custo = z('custo'), emb = z('emb'), outros = z('outros');
+  let com, fixo, frete, comRate, adsV, extras = [];
+  if (kind === 'ml') {
+    comRate = z('mlCom') / 100; com = p * comRate; fixo = mlFixo(p); frete = mlFrete(p); adsV = p * z('ads') / 100;
+    extras.push(['Armazenagem Full', z('mlFull')]);
+  } else {
+    const t = spTarifa(p);
+    comRate = isFinite(n('spCom')) ? n('spCom') / 100 : t[0]; com = p * comRate;
+    fixo = isFinite(n('spFixo')) ? n('spFixo') : t[1] + ($('spConta').value === 'cpf' && $('spCpf450').checked ? 3 : 0);
+    frete = z('spFrete'); adsV = p * z('spAds') / 100;
+    extras.push(['Campanha / data especial', p * z('spCamp') / 100], ['Afiliados / Shopee Vídeo', p * z('spAfil') / 100]);
+  }
+  const taxas = com + fixo;
+  const recebe = p - taxas - frete;
+  if (kind === 'ml') extras.push(['Antecipação Mercado Pago', Math.max(0, recebe) * z('mlAntec') / 100]);
+  extras = extras.filter(x => x[1] > 0);
+  const extra = extras.reduce((s,x) => s + x[1], 0);
+  const repasse = recebe - extra;
+  const dev = z('devPct') / 100 * z('devCusto');
+  const imp = impostos(p);
+  const custos = custo + emb + outros;
+  const lucro = repasse - imp.total - adsV - custos - dev;
+  return {p, com, comRate, fixo, frete, imp, ads:adsV, extras, extra, dev, custo, emb, outros, custos, taxas, lucro, repasse,
+    margem: p > 0 ? lucro / p * 100 : 0, roi: custos > 0 ? lucro / custos * 100 : 0};
+}
+
+// menor preço que atinge a margem desejada (varre as faixas de preço e depois refina)
+function sugerido(kind){
+  const m = z('alvo') / 100, ok = p => calc(kind, p).lucro >= m * p - 1e-9;
+  let lo = 0.01, hi = NaN;
+  for (let p = 0.5; p < 1e6; p *= 1.01) { if (ok(p)) { hi = p; break; } lo = p; }
+  if (!isFinite(hi)) return NaN;
+  for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (ok(mid)) hi = mid; else lo = mid; }
+  return Math.ceil(hi * 100) / 100;
+}
+
+function card(el, kind, title, color, r, q){
+  const sug = sugerido(kind);
+  const parts = [['Custo do produto', r.custos + r.dev, COL.custo],['Taxas do marketplace', r.taxas + r.extra, COL.taxas],['Frete', r.frete, COL.frete],['Impostos', r.imp.total, COL.imp],['Anúncios', r.ads, COL.ads],['Lucro', Math.max(0, r.lucro), COL.lucro]];
+  const tot = parts.reduce((s,x) => s + x[1], 0) || 1;
+  const cls = r.lucro >= 0 ? 'pos' : 'neg';
+  const comLbl = kind === 'ml' ? `Comissão ${$('mlTipo').value === 'p' ? 'Premium' : 'Clássico'} (${pct(r.comRate*100)})` : `Comissão Shopee (${pct(r.comRate*100)}, inclui frete grátis)`;
+  el.innerHTML = `
+    <h2><i style="background:${color}"></i>${title}</h2>
+    <div class="lbl">Lucro líquido por unidade</div>
+    <div class="big ${cls}">${brl(r.lucro)}</div>
+    <div class="lbl">${q > 1 ? `${q} unidades: <b class="${cls}">${brl(r.lucro*q)}</b> de lucro` : 'Vendendo a ' + brl(r.p)}</div>
+    <div class="kp">
+      <div><span class="lbl">Margem</span><b class="${cls}">${pct(r.margem)}</b></div>
+      <div><span class="lbl">Retorno s/ custo</span><b>${pct(r.roi)}</b></div>
+      <div><span class="lbl">Faturamento</span><b>${brl(r.p*q)}</b></div>
+    </div>
+    <div class="bar">${parts.map(([k,v,c]) => `<span title="${k}" style="width:${v/tot*100}%;background:${c}"></span>`).join('')}</div>
+    <div class="leg">${parts.filter(x => x[1] > 0).map(([k,v,c]) => `<span><i style="background:${c}"></i>${k} ${pct(v/tot*100)}</span>`).join('')}</div>
+    <table>
+      <tr class="tot"><td>Preço de venda (faturamento)</td><td>${brl(r.p)}</td></tr>
+      <tr><td>${comLbl}</td><td class="neg">${brl(-r.com)}</td></tr>
+      <tr><td>${kind === 'ml' ? 'Custo fixo por unidade' : 'Tarifa fixa por item'}</td><td class="neg">${brl(-r.fixo)}</td></tr>
+      <tr><td>${kind === 'ml' && $('mlEnvio').value === 'me' && !isFinite(n('mlFrete')) ? `Custo de envio (tabela, ${pesoUsado().toLocaleString('pt-BR', {maximumFractionDigits:2})} kg)` : 'Frete pago por você'}</td><td class="neg">${brl(-r.frete)}</td></tr>
+      ${r.extras.map(([k,v]) => `<tr><td>${k}</td><td class="neg">${brl(-v)}</td></tr>`).join('')}
+      <tr class="tot"><td>Você recebe do marketplace</td><td>${brl(r.repasse)}</td></tr>
+      <tr><td>Impostos</td><td class="neg">${brl(-r.imp.total)}</td></tr>
+      ${r.imp.itens.map(([k,v]) => `<tr class="sub"><td>${k}</td><td>${brl(-v)}</td></tr>`).join('')}
+      <tr><td>Anúncios / Ads</td><td class="neg">${brl(-r.ads)}</td></tr>
+      <tr><td>Custo do produto</td><td class="neg">${brl(-r.custo)}</td></tr>
+      <tr><td>Embalagem e outros</td><td class="neg">${brl(-(r.emb + r.outros))}</td></tr>
+      ${r.dev > 0 ? `<tr><td>Devoluções (média por venda)</td><td class="neg">${brl(-r.dev)}</td></tr>` : ''}
+      <tr class="tot"><td>Lucro líquido</td><td class="${cls}">${brl(r.lucro)}</td></tr>
+      ${q > 1 ? `<tr class="sub"><td>Faturamento total (${q} un)</td><td>${brl(r.p*q)}</td></tr>
+      <tr class="sub"><td>Taxas + frete total</td><td>${brl(-(r.taxas + r.frete)*q)}</td></tr>
+      <tr class="sub"><td>Impostos total</td><td>${brl(-r.imp.total*q)}</td></tr>
+      <tr class="sub"><td>Lucro total</td><td>${brl(r.lucro*q)}</td></tr>` : ''}
+      <tr><td>Preço para ${pct(z('alvo'))} de margem</td><td>${isFinite(sug) ? brl(sug) : 'impossível'}</td></tr>
+    </table>`;
+}
+
+function impUi(){
+  const r = $('reg').value;
+  $('boxSn').hidden = r !== 'sn'; $('boxMei').hidden = r !== 'mei'; $('boxLp').hidden = r !== 'lp'; $('boxDifal').hidden = r !== 'lp';
+  const s = simples();
+  $('snAliq').readOnly = s.auto;
+  if (s.auto) $('snAliq').value = s.aliq.toFixed(2).replace('.', ',');
+  $('impHint').textContent = {
+    sn: s.auto ? `Faixa ${s.faixa} do Anexo I (comércio): alíquota efetiva calculada de ${pct(s.aliq)}. ` + (s.faixa === 6 ? 'Na 6ª faixa o ICMS é pago fora do DAS: some o ICMS em “ICMS-ST” ou fale com o contador.' : 'O detalhamento mostra como o DAS se divide entre os tributos.')
+      : 'Coloque o faturamento dos últimos 12 meses para calcular a alíquota certa (Anexo I começa em 4% até R$ 180 mil e sobe por faixa), ou digite a alíquota efetiva.',
+    mei: 'DAS do MEI comércio em 2026: R$ 82,05 por mês (R$ 81,05 de INSS + R$ 1 de ICMS). Limite de faturamento: R$ 81 mil por ano. Aqui o DAS é dividido pelo número de vendas do mês.',
+    lp: 'Comércio no Lucro Presumido: IRPJ 1,2%, CSLL 1,08%, PIS 0,65% e COFINS 3% sobre a venda (5,93%), mais o ICMS do seu estado (SP e MG 18%, RJ 22%, PR 19,5%, SC e RS 17%, BA 20,5%, GO 19%). Acima de R$ 5 milhões por ano há acréscimo; fale com o contador.',
+    pf: 'Sem imposto sobre a venda. Atenção: na Shopee, CPF paga +R$ 3 por item depois de 450 pedidos em 90 dias, e acima de R$ 81 mil por ano precisa abrir CNPJ.'
+  }[r];
+}
+
+function render(){
+  impUi();
+  { const real = z('mlPeso'), cub = pesoCubico(), kg = v => v.toLocaleString('pt-BR', {maximumFractionDigits:2}) + ' kg';
+    $('pesoInfo').textContent = cub > 0
+      ? `Peso cúbico: ${kg(cub)} (A × L × C ÷ 6000). O frete usa ${cub > real ? 'o peso cúbico' : 'o peso real'}: ${kg(Math.max(real, cub))}.`
+      : `O frete do Mercado Livre usa ${kg(real)}. Preencha as medidas da caixa para conferir o peso cúbico: caixa grande e leve paga como se fosse mais pesada.`; }
+  const q = Math.max(1, Math.round(z('qtd')));
+  const pMl = z('preco'), pSp = isFinite(n('precoSp')) ? n('precoSp') : pMl;
+  const a = calc('ml', pMl), b = calc('sp', pSp);
+  card($('cardMl'), 'ml', 'Mercado Livre', 'var(--ml)', a, q);
+  card($('cardSp'), 'sp', 'Shopee', 'var(--sp)', b, q);
+  $('dMl').textContent = brl(a.lucro); $('dSp').textContent = brl(b.lucro);
+  $('dMl').className = a.lucro >= 0 ? 'pos' : 'neg'; $('dSp').className = b.lucro >= 0 ? 'pos' : 'neg';
+  const d = a.lucro - b.lucro, nome = $('nome').value.trim() || 'Este produto';
+  $('win').textContent = Math.abs(d) < 0.005 ? `${nome} dá o mesmo lucro nas duas plataformas.`
+    : `${nome} dá ${brl(Math.abs(d))} a mais por unidade ${d > 0 ? 'no Mercado Livre' : 'na Shopee'}` + (q > 1 ? ` (${brl(Math.abs(d)*q)} em ${q} unidades).` : '.');
+  try { localStorage.setItem('calcLucro.atual', JSON.stringify(snap())); } catch(e){}
+}
+
+const ids = [...document.querySelectorAll('#f input,#f select')].map(e => e.id);
+const snap = () => ({...Object.fromEntries(ids.map(i => [i, $(i).type === 'checkbox' ? $(i).checked : $(i).value])), _v: VERSAO});
+const VERSAO = 3;
+const load = o => {
+  if (o._v !== VERSAO) { // dados de versões antigas: passam a usar as tabelas automáticas de 2026
+    o = {...o};
+    if ('ads' in o && !('spAds' in o)) o.spAds = o.ads;
+    if (!(parseFloat(o.mlFrete) > 0) || !('mlPeso' in o)) delete o.mlFrete;
+    delete o.mlFixo; delete o.spCom; delete o.spFixo; delete o.spTeto;
+    if (o.meiDas === '81,05') o.meiDas = '82,05';
+  }
+  for (const i of ids) if (i in o) { if ($(i).type === 'checkbox') $(i).checked = !!o[i]; else $(i).value = o[i]; } render(); };
+
+let salvos = [];
+try { salvos = JSON.parse(localStorage.getItem('calcLucro.produtos') || '[]'); } catch(e){}
+const guardar = () => { try { localStorage.setItem('calcLucro.produtos', JSON.stringify(salvos)); } catch(e){} lista(); };
+function lista(){
+  $('lista').innerHTML = salvos.length ? salvos.map((s,i) => {
+    const pM = parseFloat(String(s.d.preco).replace(/\./g,'').replace(',','.')) || 0;
+    return `<li><span><b>${esc(s.d.nome || 'Sem nome')}</b> · ${brl(pM)}</span><span><button type="button" data-a="abrir" data-i="${i}">Abrir</button> <button type="button" data-a="del" data-i="${i}">Apagar</button></span></li>`;
+  }).join('') : '<li class="lbl">Nenhum produto salvo ainda. Preencha e toque em “Salvar produto”.</li>';
+}
+$('lista').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
+  if (b.dataset.a === 'abrir') { load(salvos[i].d); scrollTo({top:0, behavior:'smooth'}); }
+  else { salvos.splice(i,1); guardar(); }
+});
+$('salvar').addEventListener('click', () => {
+  const d = snap(), nome = d.nome.trim();
+  const i = nome ? salvos.findIndex(s => s.d.nome.trim() === nome) : -1;
+  if (i >= 0) salvos[i] = {d}; else salvos.unshift({d});
+  guardar(); $('salvar').textContent = 'Salvo ✓'; setTimeout(() => $('salvar').textContent = 'Salvar produto', 1400);
+});
+$('limpar').addEventListener('click', () => { $('nome').value = ''; $('custo').value = ''; $('preco').value = ''; $('precoSp').value = ''; $('qtd').value = '1'; render(); $('nome').focus(); });
+
+const setCom = v => { $('mlCom').value = String(Math.round(v * 100) / 100).replace('.', ','); };
+$('mlCat').addEventListener('change', () => { const c = parseFloat($('mlCat').value); if (isFinite(c)) setCom(c + ($('mlTipo').value === 'p' ? 5 : 0)); });
+$('mlTipo').addEventListener('change', () => setCom(z('mlCom') + ($('mlTipo').value === 'p' ? 5 : -5)));
+$('f').addEventListener('input', render);
+$('f').addEventListener('change', render);
+$('f').addEventListener('submit', e => e.preventDefault());
+
+try { const a = JSON.parse(localStorage.getItem('calcLucro.atual') || 'null'); if (a) load(a); } catch(e){}
+lista(); render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Calculadora de lucro ML e Shopee",
+  "short_name": "Lucro ML/Shopee",
+  "description": "Calcula faturamento, taxas do Mercado Livre e da Shopee, frete, impostos e lucro de cada venda.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a0f1f",
+  "theme_color": "#1a0f1f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
