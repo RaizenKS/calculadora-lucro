@@ -1,6 +1,6 @@
 {
-  "name": "Calculadora de lucro ML e Shopee",
-  "short_name": "Lucro ML/Shopee",
+  "name": "Calculadora de vendas",
+  "short_name": "Calc. vendas",
   "description": "Calcula faturamento, taxas do Mercado Livre e da Shopee, frete, impostos e lucro de cada venda.",
   "lang": "pt-BR",
   "start_url": "./",

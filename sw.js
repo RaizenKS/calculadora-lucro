@@ -1,6 +1,6 @@
 // Modo offline da calculadora: guarda o app no aparelho.
 // Ao mudar qualquer arquivo do app, troque o número da versão para os celulares baixarem a nova.
-const VERSAO = 'calc-lucro-v1';
+const VERSAO = 'calc-lucro-v2';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

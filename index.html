@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Calculadora de lucro ML e Shopee</title>
+<title>Calculadora de vendas</title>
 <meta name="claude:search" content="Calculadora de margem de lucro para vendedores do Mercado Livre e da Shopee. A pessoa informa o produto, o custo e o preço de venda, e vê lado a lado o faturamento, as comissões, as taxas fixas, o frete, os impostos (Simples Nacional, MEI ou Lucro Presumido) e o lucro líquido de cada marketplace. Tem preço sugerido para uma margem alvo e lista de produtos salvos. Visual escuro com números grandes e barras de composição do preço.">
 <meta name="theme-color" content="#1a0f1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Lucro ML/Shopee">
+<meta name="apple-mobile-web-app-title" content="Calc. vendas">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -21,7 +21,10 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif}
 header{max-width:1240px;margin:auto;padding:28px 16px 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
-h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0}
+.topo{position:sticky;top:0;z-index:6;background:#120a16f2;border-bottom:1px solid var(--line);backdrop-filter:blur(6px);padding-top:env(safe-area-inset-top)}
+.topo div{max-width:1240px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:10px}.topo svg{width:32px;height:32px;flex:none}
+.topo h1{font-weight:700;font-size:20px;line-height:1.2;margin:0}html{scroll-padding-top:calc(68px + env(safe-area-inset-top))}
+header h2{font-weight:300;font-size:clamp(24px,4vw,40px);line-height:1.1;margin:0}
 header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
 main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
@@ -41,7 +44,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .price input#preco{font-size:28px;font-family:"Inter Tight";font-weight:500;padding:8px 12px}
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#2f1e38;color:var(--ink);cursor:pointer}
 button.main{background:var(--rose);color:#1a0f1f;border-color:var(--rose)}
-.res{display:grid;gap:18px;position:sticky;top:12px}
+.res{display:grid;gap:18px;position:sticky;top:68px}
 @media(max-width:900px){.res{position:static}}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media(max-width:620px){.cards{grid-template-columns:minmax(0,1fr)}}
@@ -53,6 +56,8 @@ button.main{background:var(--rose);color:#1a0f1f;border-color:var(--rose)}
 .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .kp div{background:#150b19;border-radius:10px;padding:8px 10px}
 .kp b{display:block;font-size:17px;font-family:"Inter Tight";font-weight:500}
+.kp b{white-space:nowrap}.kp .lbl{display:block;line-height:1.3}
+@media(max-width:420px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.kp div:last-child{grid-column:1/-1}.row label:has(select){grid-column:1/-1}}
 .bar{display:flex;height:16px;border-radius:6px;overflow:hidden;margin:12px 0 6px;background:#150b19}
 .bar span{height:100%}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}
@@ -79,9 +84,10 @@ footer a{color:var(--rose)}
 </style>
 </head>
 <body>
+<div class="topo"><div><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2d1b36"/><rect x="6" y="18" width="5.5" height="8" rx="1.5" fill="#ffe14d"/><rect x="13.25" y="13" width="5.5" height="13" rx="1.5" fill="#ff6a3d"/><rect x="20.5" y="6" width="5.5" height="20" rx="1.5" fill="#7be0b0"/></svg><h1>Calculadora de vendas</h1></div></div>
 <header>
   <div>
-    <h1>Quanto sobra de cada venda</h1>
+    <h2>Quanto sobra de cada venda</h2>
     <p>Coloque o produto, o custo e o preço de venda: o app mostra faturamento, taxas do Mercado Livre e da Shopee, impostos e o lucro que fica no seu bolso.</p>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
