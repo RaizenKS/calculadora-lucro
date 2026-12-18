@@ -17,17 +17,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#1a0f1f;--panel:#24162b;--line:#3a2843;--ink:#fbf6fc;--mute:#b9a8c6;--rose:#ff8fa3;--dusk:#8f7aa8;--ml:#ffe14d;--sp:#ff6a3d;--good:#7be0b0;--bad:#ff6b6b}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif}
-header{max-width:1240px;margin:auto;padding:28px 16px 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header{padding:8px 0 18px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 .topo{position:sticky;top:0;z-index:6;background:#120a16f2;border-bottom:1px solid var(--line);backdrop-filter:blur(6px);padding-top:env(safe-area-inset-top)}
 .topo div{max-width:1240px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:10px}.topo svg{width:32px;height:32px;flex:none}
-.topo h1{font-weight:700;font-size:20px;line-height:1.2;margin:0}html{scroll-padding-top:calc(68px + env(safe-area-inset-top))}
+.topo h1{font-weight:700;font-size:20px;line-height:1.2;margin:0}html{scroll-padding-top:calc(112px + env(safe-area-inset-top))}
 header h2{font-weight:300;font-size:clamp(24px,4vw,40px);line-height:1.1;margin:0}
 header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
-main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+main{max-width:1240px;margin:auto;padding:16px}
+.duas,.loja{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start}
+.loja{grid-template-rows:auto 1fr}.loja .card{grid-column:2;grid-row:1/3;margin-top:10px}
+@media(max-width:800px){.duas,.loja{grid-template-columns:minmax(0,1fr)}.loja .card{grid-column:auto;grid-row:auto;margin:0 0 14px}}
+.abas{max-width:1240px;margin:auto;padding:0 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.abas button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 4px;font-size:14px;color:var(--mute);white-space:nowrap}
+.abas button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--rose)}
+.abas #tMl[aria-selected=true]{border-bottom-color:var(--ml)}.abas #tSp[aria-selected=true]{border-bottom-color:var(--sp)}
+details.hint summary{cursor:pointer;color:var(--ink);padding:8px 0}details.hint p{margin:0}
 fieldset{border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin:0 0 14px;background:var(--panel)}
 legend{padding:0 6px;font-weight:600;font-size:15px}
 legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
@@ -41,13 +48,9 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .chk input{width:20px;min-height:20px;accent-color:var(--rose)}
 .hint{font-size:13px;color:var(--mute);margin:8px 0 0}
 .price{border-color:var(--rose)}
-.price input#preco{font-size:28px;font-family:"Inter Tight";font-weight:500;padding:8px 12px}
+.price input{font-size:28px;font-family:"Inter Tight";font-weight:500;padding:8px 12px}
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#2f1e38;color:var(--ink);cursor:pointer}
 button.main{background:var(--rose);color:#1a0f1f;border-color:var(--rose)}
-.res{display:grid;gap:18px;position:sticky;top:68px}
-@media(max-width:900px){.res{position:static}}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-@media(max-width:620px){.cards{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .card h2{margin:0 0 2px;font-size:20px;font-weight:500;display:flex;align-items:center;gap:8px}
 .card h2 i{width:14px;height:14px;border-radius:4px}
@@ -68,36 +71,43 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 tr.sub td{color:var(--mute);font-size:13px;padding:3px 0 3px 14px;border-top:0}
 tr.tot td{font-weight:600}
 .pos{color:var(--good)}.neg{color:var(--bad)}
-.win{font-size:15px;background:#2f1e38;border-left:4px solid var(--rose);padding:12px 14px;border-radius:10px;margin:0}
+.win{font-size:15px;background:#2f1e38;border-left:4px solid var(--rose);padding:12px 14px;border-radius:10px;margin:0 0 14px}
 .saved{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
 .saved h2{margin:0 0 8px;font-size:18px;font-weight:500}
 .saved ul{list-style:none;margin:0;padding:0}
 .saved li{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0;flex-wrap:wrap}
 .saved li button{min-height:36px;padding:0 10px;font-weight:500}
-.dock{display:none}
-@media(max-width:900px){.dock{display:flex;position:fixed;left:0;right:0;bottom:0;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#120a16ee;border-top:1px solid var(--line);backdrop-filter:blur(6px);z-index:5}
-.dock a{flex:1;color:var(--ink);text-decoration:none;font-size:13px;background:var(--panel);border-radius:10px;padding:6px 10px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#120a16ee;border-top:1px solid var(--line);backdrop-filter:blur(6px);z-index:5}
+.dock div{max-width:720px;margin:auto;display:flex;gap:8px}
+.dock button{flex:1;text-align:left;font-size:13px;font-weight:400;line-height:1.5;background:var(--panel);padding:6px 10px}
 .dock b{display:block;font-size:18px;font-family:"Inter Tight"}
-body{padding-bottom:80px}}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 footer{max-width:1240px;margin:auto;padding:8px 16px 40px;color:var(--mute);font-size:13px}
 footer a{color:var(--rose)}
 </style>
 </head>
 <body>
-<div class="topo"><div><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2d1b36"/><rect x="6" y="18" width="5.5" height="8" rx="1.5" fill="#ffe14d"/><rect x="13.25" y="13" width="5.5" height="13" rx="1.5" fill="#ff6a3d"/><rect x="20.5" y="6" width="5.5" height="20" rx="1.5" fill="#7be0b0"/></svg><h1>Calculadora de vendas</h1></div></div>
+<div class="topo"><div><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2d1b36"/><rect x="6" y="18" width="5.5" height="8" rx="1.5" fill="#ffe14d"/><rect x="13.25" y="13" width="5.5" height="13" rx="1.5" fill="#ff6a3d"/><rect x="20.5" y="6" width="5.5" height="20" rx="1.5" fill="#7be0b0"/></svg><h1>Calculadora de vendas</h1></div>
+<nav class="abas" role="tablist" aria-label="Partes da calculadora">
+  <button type="button" role="tab" id="tProd" data-aba="abaProd" aria-controls="abaProd" aria-selected="true">Produto</button>
+  <button type="button" role="tab" id="tMl" data-aba="abaMl" aria-controls="abaMl" aria-selected="false" tabindex="-1">Mercado Livre</button>
+  <button type="button" role="tab" id="tSp" data-aba="abaSp" aria-controls="abaSp" aria-selected="false" tabindex="-1">Shopee</button>
+</nav></div>
+<main>
+<form id="f" autocomplete="off">
+<section class="aba" id="abaProd" role="tabpanel" aria-labelledby="tProd">
 <header>
   <div>
     <h2>Quanto sobra de cada venda</h2>
-    <p>Coloque o produto, o custo e o preço de venda: o app mostra faturamento, taxas do Mercado Livre e da Shopee, impostos e o lucro que fica no seu bolso.</p>
+    <p>Preencha o produto e os impostos aqui. O preço de venda e as taxas ficam nas abas Mercado Livre e Shopee.</p>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button id="salvar" class="main" type="button">Salvar produto</button>
     <button id="limpar" type="button">Novo</button>
   </div>
 </header>
-
-<main>
-<form id="f" autocomplete="off">
+<div class="duas">
+<div>
   <fieldset>
     <legend>Produto</legend>
     <div class="row">
@@ -111,71 +121,14 @@ footer a{color:var(--rose)}
       <label><span>Largura da caixa (cm)</span><input id="largura" inputmode="decimal" placeholder="opcional"></label>
       <label><span>Comprimento da caixa (cm)</span><input id="comp" inputmode="decimal" placeholder="opcional"></label>
       <p class="hint" id="pesoInfo" style="grid-column:1/-1;margin:0"></p>
+      <label style="grid-column:1/-1"><span>Margem de lucro que você quer (%)</span><input id="alvo" inputmode="decimal" value="20"></label>
       <label><span>Devoluções (% das vendas)</span><input id="devPct" inputmode="decimal" value="0"></label>
       <label><span>Custo de cada devolução (R$)</span><input id="devCusto" inputmode="decimal" value="0"></label>
     </div>
     <p class="hint">Devoluções: ex. 3% das vendas voltam e cada uma custa R$ 20 de frete e perda → R$ 0,60 por unidade vendida.</p>
   </fieldset>
-
-  <fieldset class="price">
-    <legend>Preço de venda</legend>
-    <div class="row">
-      <label><span>Mercado Livre (R$)</span><input id="preco" inputmode="decimal" value="89,00"></label>
-      <label><span>Shopee (R$)</span><input id="precoSp" inputmode="decimal" placeholder="igual ao ML"></label>
-      <label style="grid-column:1/-1"><span>Margem que você quer (%)</span><input id="alvo" inputmode="decimal" value="20"></label>
-    </div>
-    <p class="hint">Deixe o preço da Shopee vazio para usar o mesmo do Mercado Livre.</p>
-  </fieldset>
-
-  <fieldset>
-    <legend><b style="background:var(--ml)"></b>Mercado Livre</legend>
-    <div class="row">
-      <label><span>Categoria (comissão aprox.)</span>
-        <select id="mlCat">
-          <option value="">Digitar a comissão</option>
-          <option value="13">Eletrônicos, áudio e vídeo</option>
-          <option value="12">Celulares e informática</option>
-          <option value="14">Moda, roupas e calçados</option>
-          <option value="13.5">Beleza e cuidado pessoal</option>
-          <option value="13">Casa, móveis e decoração</option>
-          <option value="14">Brinquedos e bebês</option>
-          <option value="14">Esportes e fitness</option>
-          <option value="11.5">Autopeças e acessórios veículos</option>
-          <option value="11.5">Ferramentas e construção</option>
-          <option value="14">Alimentos e bebidas</option>
-        </select></label>
-      <label><span>Tipo de anúncio</span>
-        <select id="mlTipo"><option value="c">Clássico</option><option value="p">Premium</option></select></label>
-      <label><span>Comissão (%)</span><input id="mlCom" inputmode="decimal" value="13"></label>
-      <label><span>Forma de envio</span>
-        <select id="mlEnvio"><option value="me">Full, Coleta ou Agência</option><option value="flex">Flex ou envio próprio</option></select></label>
-      <label><span>Sua reputação</span>
-        <select id="mlRep"><option value="verde">Verde / MercadoLíder / sem reputação</option><option value="amarela">Amarela</option><option value="laranja">Laranja ou vermelha</option></select></label>
-      <label><span>Custo fixo por unidade (R$)</span><input id="mlFixo" inputmode="decimal" placeholder="automático"></label>
-      <label><span>Frete pago por você (R$)</span><input id="mlFrete" inputmode="decimal" placeholder="automático (tabela)"></label>
-      <label><span>Mercado Ads (% da venda)</span><input id="ads" inputmode="decimal" value="0"></label>
-      <label><span>Armazenagem Full (R$/un)</span><input id="mlFull" inputmode="decimal" value="0"></label>
-      <label style="grid-column:1/-1"><span>Antecipação no Mercado Pago (% do que você recebe)</span><input id="mlAntec" inputmode="decimal" value="0"></label>
-    </div>
-    <p class="hint">Comissão: Clássico de 10% a 14% e Premium de 15% a 19% (com parcelamento sem juros), conforme a categoria; os valores da lista são aproximados — confira a sua no Simulador de custos do ML. Envio: desde 02/03/2026, em Full, Coleta e Agência não há mais custo fixo; você paga o custo de envio da tabela de peso × preço (vigente desde 24/08/2026), calculado aqui sozinho. Use o maior entre o peso real e o peso cúbico (A × L × P em cm ÷ 6000). Abaixo de R$ 19 o envio é no máximo metade do preço. Flex/envio próprio: custo fixo de R$ 6,25 a R$ 7,75 abaixo de R$ 79. Deixe os campos vazios para o cálculo automático ou digite o valor do simulador.<br>Full: armazenagem por dia e por unidade de R$ 0,007 (pequeno) a R$ 0,107 (extragrande). Antecipação: a taxa só aparece no app do Mercado Pago.</p>
-  </fieldset>
-
-  <fieldset>
-    <legend><b style="background:var(--sp)"></b>Shopee</legend>
-    <div class="row">
-      <label><span>Você vende como</span>
-        <select id="spConta"><option value="cnpj">CNPJ</option><option value="cpf">CPF</option></select></label>
-      <label><span>Comissão (%)</span><input id="spCom" inputmode="decimal" placeholder="automático"></label>
-      <label><span>Tarifa fixa por item (R$)</span><input id="spFixo" inputmode="decimal" placeholder="automático"></label>
-      <label><span>Frete pago por você (R$)</span><input id="spFrete" inputmode="decimal" value="0"></label>
-      <label><span>Shopee Ads (% da venda)</span><input id="spAds" inputmode="decimal" value="0"></label>
-      <label><span>Campanha / data especial (%)</span><input id="spCamp" inputmode="decimal" value="0"></label>
-      <label style="grid-column:1/-1"><span>Afiliados / Shopee Vídeo (% da venda)</span><input id="spAfil" inputmode="decimal" value="0"></label>
-      <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="spCpf450"> Só CPF: a loja já passou de 450 pedidos em 90 dias (+R$ 3 por item)</label>
-    </div>
-    <p class="hint">Tabela oficial da Shopee (desde 01/03/2026, valor fixo atualizado em 01/10/2026), calculada sozinha pelo preço: até R$ 79,99 → 20% + R$ 4,50 (abaixo de R$ 9, o fixo é metade do preço); R$ 80–99,99 → 14% + R$ 16; R$ 100–199,99 → 14% + R$ 20; a partir de R$ 200 → 14% + R$ 26. A comissão já inclui o frete grátis e a taxa de transação, não tem mais teto de R$ 100 e não muda por categoria; o peso não muda o custo (só não cadastre peso menor que o real, senão a Shopee cobra a diferença). CPF: mesma tabela, +R$ 3 depois de passar de 450 pedidos em 90 dias. Campanhas: a taxa não é publicada oficialmente (blogs citam 2,5% a 3,5%). Afiliados: a comissão padrão (3%) é paga pela Shopee; você só paga a Comissão Extra que escolher. Devolução por culpa do vendedor: frete + R$ 15.</p>
-  </fieldset>
-
+</div>
+<div>
   <fieldset>
     <legend>Impostos</legend>
     <div class="row">
@@ -207,28 +160,88 @@ footer a{color:var(--rose)}
       <label id="boxDifal"><span>DIFAL (% da venda)</span><input id="difal" inputmode="decimal" value="0"></label>
       <label><span>ICMS-ST (R$/un)</span><input id="icmsSt" inputmode="decimal" value="0"></label>
     </div>
-    <p class="hint">DIFAL (só Lucro Presumido/Real): diferença de ICMS em vendas a consumidor de outro estado; coloque a média das suas vendas. No Simples e no MEI não se cobra DIFAL na venda (STF, ADI 5469). ICMS-ST: imposto já cobrado antes em alguns produtos (cosméticos, autopeças, eletrônicos), normalmente pago na compra. CBS/IBS da reforma tributária: em 2026 é só teste, sem pagamento.</p>
+    <details class="hint"><summary>O que são DIFAL e ICMS-ST</summary><p>DIFAL (só Lucro Presumido/Real): diferença de ICMS em vendas a consumidor de outro estado; coloque a média das suas vendas. No Simples e no MEI não se cobra DIFAL na venda (STF, ADI 5469). ICMS-ST: imposto já cobrado antes em alguns produtos (cosméticos, autopeças, eletrônicos), normalmente pago na compra. CBS/IBS da reforma tributária: em 2026 é só teste, sem pagamento.</p></details>
     <p class="hint" id="impHint"></p>
   </fieldset>
-</form>
-
-<section class="res" aria-live="polite">
-  <div class="cards">
-    <article class="card" id="cardMl"></article>
-    <article class="card" id="cardSp"></article>
-  </div>
   <p class="win" id="win"></p>
   <div class="saved">
     <h2>Produtos salvos</h2>
     <ul id="lista"></ul>
   </div>
+</div>
+</div>
 </section>
+
+<section class="aba loja" id="abaMl" role="tabpanel" aria-labelledby="tMl" hidden>
+  <fieldset class="price">
+    <legend>Preço de venda</legend>
+    <label><span>Por quanto você vende no Mercado Livre (R$)</span><input id="preco" inputmode="decimal" value="89,00"></label>
+  </fieldset>
+  <article class="card" id="cardMl"></article>
+  <fieldset>
+    <legend><b style="background:var(--ml)"></b>Taxas e envio</legend>
+    <div class="row">
+      <label><span>Categoria (comissão aprox.)</span>
+        <select id="mlCat">
+          <option value="">Digitar a comissão</option>
+          <option value="13">Eletrônicos, áudio e vídeo</option>
+          <option value="12">Celulares e informática</option>
+          <option value="14">Moda, roupas e calçados</option>
+          <option value="13.5">Beleza e cuidado pessoal</option>
+          <option value="13 casa">Casa, móveis e decoração</option>
+          <option value="14 brinquedos">Brinquedos e bebês</option>
+          <option value="14 esportes">Esportes e fitness</option>
+          <option value="11.5">Autopeças e acessórios veículos</option>
+          <option value="11.5 ferramentas">Ferramentas e construção</option>
+          <option value="14 alimentos">Alimentos e bebidas</option>
+        </select></label>
+      <label><span>Tipo de anúncio</span>
+        <select id="mlTipo"><option value="c">Clássico</option><option value="p">Premium</option></select></label>
+      <label><span>Comissão (%)</span><input id="mlCom" inputmode="decimal" value="13"></label>
+      <label><span>Forma de envio</span>
+        <select id="mlEnvio"><option value="me">Full, Coleta ou Agência</option><option value="flex">Flex ou envio próprio</option></select></label>
+      <label><span>Sua reputação</span>
+        <select id="mlRep"><option value="verde">Verde / MercadoLíder / sem reputação</option><option value="amarela">Amarela</option><option value="laranja">Laranja ou vermelha</option></select></label>
+      <label><span>Custo fixo por unidade (R$)</span><input id="mlFixo" inputmode="decimal" placeholder="automático"></label>
+      <label><span>Frete pago por você (R$)</span><input id="mlFrete" inputmode="decimal" placeholder="automático (tabela)"></label>
+      <label><span>Mercado Ads (% da venda)</span><input id="ads" inputmode="decimal" value="0"></label>
+      <label><span>Armazenagem Full (R$/un)</span><input id="mlFull" inputmode="decimal" value="0"></label>
+      <label style="grid-column:1/-1"><span>Antecipação no Mercado Pago (% do que você recebe)</span><input id="mlAntec" inputmode="decimal" value="0"></label>
+    </div>
+    <details class="hint"><summary>Como essas taxas funcionam</summary><p>Comissão: Clássico de 10% a 14% e Premium de 15% a 19% (com parcelamento sem juros), conforme a categoria; os valores da lista são aproximados — confira a sua no Simulador de custos do ML. Envio: desde 02/03/2026, em Full, Coleta e Agência não há mais custo fixo; você paga o custo de envio da tabela de peso × preço (vigente desde 24/08/2026), calculado aqui sozinho. Use o maior entre o peso real e o peso cúbico (A × L × P em cm ÷ 6000). Abaixo de R$ 19 o envio é no máximo metade do preço. Flex/envio próprio: custo fixo de R$ 6,25 a R$ 7,75 abaixo de R$ 79. Deixe os campos vazios para o cálculo automático ou digite o valor do simulador.<br>Full: armazenagem por dia e por unidade de R$ 0,007 (pequeno) a R$ 0,107 (extragrande). Antecipação: a taxa só aparece no app do Mercado Pago.</p></details>
+  </fieldset>
+</section>
+
+<section class="aba loja" id="abaSp" role="tabpanel" aria-labelledby="tSp" hidden>
+  <fieldset class="price">
+    <legend>Preço de venda</legend>
+    <label><span>Por quanto você vende na Shopee (R$)</span><input id="precoSp" inputmode="decimal" placeholder="igual ao ML"></label>
+    <p class="hint">Deixe vazio para usar o mesmo preço do Mercado Livre.</p>
+  </fieldset>
+  <article class="card" id="cardSp"></article>
+  <fieldset>
+    <legend><b style="background:var(--sp)"></b>Taxas e conta</legend>
+    <div class="row">
+      <label><span>Você vende como</span>
+        <select id="spConta"><option value="cnpj">CNPJ</option><option value="cpf">CPF</option></select></label>
+      <label><span>Comissão (%)</span><input id="spCom" inputmode="decimal" placeholder="automático"></label>
+      <label><span>Tarifa fixa por item (R$)</span><input id="spFixo" inputmode="decimal" placeholder="automático"></label>
+      <label><span>Frete pago por você (R$)</span><input id="spFrete" inputmode="decimal" value="0"></label>
+      <label><span>Shopee Ads (% da venda)</span><input id="spAds" inputmode="decimal" value="0"></label>
+      <label><span>Campanha / data especial (%)</span><input id="spCamp" inputmode="decimal" value="0"></label>
+      <label style="grid-column:1/-1"><span>Afiliados / Shopee Vídeo (% da venda)</span><input id="spAfil" inputmode="decimal" value="0"></label>
+      <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="spCpf450"> Só CPF: a loja já passou de 450 pedidos em 90 dias (+R$ 3 por item)</label>
+    </div>
+    <details class="hint"><summary>Como essas taxas funcionam</summary><p>Tabela oficial da Shopee (desde 01/03/2026, valor fixo atualizado em 01/10/2026), calculada sozinha pelo preço: até R$ 79,99 → 20% + R$ 4,50 (abaixo de R$ 9, o fixo é metade do preço); R$ 80–99,99 → 14% + R$ 16; R$ 100–199,99 → 14% + R$ 20; a partir de R$ 200 → 14% + R$ 26. A comissão já inclui o frete grátis e a taxa de transação, não tem mais teto de R$ 100 e não muda por categoria; o peso não muda o custo (só não cadastre peso menor que o real, senão a Shopee cobra a diferença). CPF: mesma tabela, +R$ 3 depois de passar de 450 pedidos em 90 dias. Campanhas: a taxa não é publicada oficialmente (blogs citam 2,5% a 3,5%). Afiliados: a comissão padrão (3%) é paga pela Shopee; você só paga a Comissão Extra que escolher. Devolução por culpa do vendedor: frete + R$ 15.</p></details>
+  </fieldset>
+</section>
+</form>
 </main>
 
-<nav class="dock" aria-label="Resumo">
-  <a href="#cardMl"><span>Lucro Mercado Livre</span><b id="dMl">–</b></a>
-  <a href="#cardSp"><span>Lucro Shopee</span><b id="dSp">–</b></a>
-</nav>
+<nav class="dock" aria-label="Resumo do lucro"><div>
+  <button type="button" data-aba="abaMl"><span>Lucro Mercado Livre</span><b id="dMl">–</b></button>
+  <button type="button" data-aba="abaSp"><span>Lucro Shopee</span><b id="dSp">–</b></button>
+</div></nav>
 
 <footer>As taxas dos marketplaces mudaram várias vezes em 2026: todos os percentuais e valores são editáveis. Confira na sua Central do Vendedor do <a href="https://www.mercadolivre.com.br/landing/custos-de-venda">Mercado Livre</a> e da <a href="https://seller.shopee.com.br/edu/">Shopee</a>. Os impostos são uma estimativa; confirme a alíquota com o seu contador.</footer>
 
@@ -468,7 +481,7 @@ function lista(){
 }
 $('lista').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
-  if (b.dataset.a === 'abrir') { load(salvos[i].d); scrollTo({top:0, behavior:'smooth'}); }
+  if (b.dataset.a === 'abrir') { load(salvos[i].d); abrirAba('abaProd'); }
   else { salvos.splice(i,1); guardar(); }
 });
 $('salvar').addEventListener('click', () => {
@@ -478,6 +491,20 @@ $('salvar').addEventListener('click', () => {
   guardar(); $('salvar').textContent = 'Salvo ✓'; setTimeout(() => $('salvar').textContent = 'Salvar produto', 1400);
 });
 $('limpar').addEventListener('click', () => { $('nome').value = ''; $('custo').value = ''; $('preco').value = ''; $('precoSp').value = ''; $('qtd').value = '1'; render(); $('nome').focus(); });
+
+const abas = [...document.querySelectorAll('.abas button')];
+function abrirAba(id){
+  for (const b of abas) {
+    const on = b.dataset.aba === id;
+    b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(b.dataset.aba).hidden = !on;
+  }
+  scrollTo(0, 0);
+}
+document.querySelectorAll('[data-aba]').forEach(b => b.addEventListener('click', () => abrirAba(b.dataset.aba)));
+document.querySelector('.abas').addEventListener('keydown', e => {
+  const d = {ArrowRight:1, ArrowLeft:-1}[e.key]; if (!d) return;
+  const b = abas[(abas.indexOf(document.activeElement) + d + 3) % 3]; abrirAba(b.dataset.aba); b.focus();
+});
 
 const setCom = v => { $('mlCom').value = String(Math.round(v * 100) / 100).replace('.', ','); };
 $('mlCat').addEventListener('change', () => { const c = parseFloat($('mlCat').value); if (isFinite(c)) setCom(c + ($('mlTipo').value === 'p' ? 5 : 0)); });
