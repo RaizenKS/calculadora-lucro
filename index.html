@@ -44,6 +44,7 @@ label{display:block;font-size:13px;color:var(--mute)}
 label span{display:block;margin-bottom:4px}
 input,select{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:#150b19;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+select{text-overflow:ellipsis}
 .chk{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink);font-size:14px}
 .chk input{width:20px;min-height:20px;accent-color:var(--rose)}
 .hint{font-size:13px;color:var(--mute);margin:8px 0 0}
@@ -72,11 +73,7 @@ tr.sub td{color:var(--mute);font-size:13px;padding:3px 0 3px 14px;border-top:0}
 tr.tot td{font-weight:600}
 .pos{color:var(--good)}.neg{color:var(--bad)}
 .win{font-size:15px;background:#2f1e38;border-left:4px solid var(--rose);padding:12px 14px;border-radius:10px;margin:0 0 14px}
-.saved{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
-.saved h2{margin:0 0 8px;font-size:18px;font-weight:500}
-.saved ul{list-style:none;margin:0;padding:0}
-.saved li{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0;flex-wrap:wrap}
-.saved li button{min-height:36px;padding:0 10px;font-weight:500}
+.meus{flex:1 1 100%;display:flex;gap:8px;align-items:end}.meus label{flex:1}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#120a16ee;border-top:1px solid var(--line);backdrop-filter:blur(6px);z-index:5}
 .dock div{max-width:720px;margin:auto;display:flex;gap:8px}
 .dock button{flex:1;text-align:left;font-size:13px;font-weight:400;line-height:1.5;background:var(--panel);padding:6px 10px}
@@ -104,6 +101,10 @@ footer a{color:var(--rose)}
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button id="salvar" class="main" type="button">Salvar produto</button>
     <button id="limpar" type="button">Novo</button>
+  </div>
+  <div class="meus">
+    <label><span>Meus produtos salvos</span><select id="salvos"></select></label>
+    <button id="apagar" type="button" hidden>Apagar</button>
   </div>
 </header>
 <div class="duas">
@@ -164,10 +165,6 @@ footer a{color:var(--rose)}
     <p class="hint" id="impHint"></p>
   </fieldset>
   <p class="win" id="win"></p>
-  <div class="saved">
-    <h2>Produtos salvos</h2>
-    <ul id="lista"></ul>
-  </div>
 </div>
 </div>
 </section>
@@ -457,7 +454,7 @@ function render(){
   try { localStorage.setItem('calcLucro.atual', JSON.stringify(snap())); } catch(e){}
 }
 
-const ids = [...document.querySelectorAll('#f input,#f select')].map(e => e.id);
+const ids = [...document.querySelectorAll('#f input,#f select')].map(e => e.id).filter(i => i !== 'salvos');
 const snap = () => ({...Object.fromEntries(ids.map(i => [i, $(i).type === 'checkbox' ? $(i).checked : $(i).value])), _v: VERSAO});
 const VERSAO = 3;
 const load = o => {
@@ -472,25 +469,34 @@ const load = o => {
 
 let salvos = [];
 try { salvos = JSON.parse(localStorage.getItem('calcLucro.produtos') || '[]'); } catch(e){}
-const guardar = () => { try { localStorage.setItem('calcLucro.produtos', JSON.stringify(salvos)); } catch(e){} lista(); };
-function lista(){
-  $('lista').innerHTML = salvos.length ? salvos.map((s,i) => {
-    const pM = parseFloat(String(s.d.preco).replace(/\./g,'').replace(',','.')) || 0;
-    return `<li><span><b>${esc(s.d.nome || 'Sem nome')}</b> · ${brl(pM)}</span><span><button type="button" data-a="abrir" data-i="${i}">Abrir</button> <button type="button" data-a="del" data-i="${i}">Apagar</button></span></li>`;
-  }).join('') : '<li class="lbl">Nenhum produto salvo ainda. Preencha e toque em “Salvar produto”.</li>';
+const guardar = () => { try { localStorage.setItem('calcLucro.produtos', JSON.stringify(salvos)); } catch(e){} };
+const igual = (a, b) => ids.every(i => !(i in a) || !(i in b) || a[i] === b[i]);
+const inicial = snap();
+let aberto = -1; // posição, na lista, do produto que está na tela
+function lista(i = -1){
+  aberto = i;
+  $('salvos').innerHTML = `<option value="">${salvos.length ? 'Escolha um produto…' : 'Nenhum produto salvo ainda'}</option>` + salvos.map((s,k) => `<option value="${k}">${esc(s.d.nome || 'Sem nome')}</option>`).join('');
+  $('salvos').disabled = !salvos.length; $('salvos').value = i < 0 ? '' : i; $('apagar').hidden = i < 0;
 }
-$('lista').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
-  if (b.dataset.a === 'abrir') { load(salvos[i].d); abrirAba('abaProd'); }
-  else { salvos.splice(i,1); guardar(); }
+$('salvos').addEventListener('change', e => {
+  e.stopPropagation();
+  const i = $('salvos').value === '' ? -1 : +$('salvos').value, d = snap();
+  if (i < 0) return lista(aberto);
+  const perde = d.nome.trim() && !igual(d, inicial) && !salvos.some(s => igual(d, s.d));
+  if (perde && !confirm(`“${d.nome.trim()}” tem alterações que não foram salvas. Abrir outro produto mesmo assim?`)) return lista(aberto);
+  load(salvos[i].d); lista(i);
+});
+$('apagar').addEventListener('click', () => {
+  if (aberto < 0 || !confirm(`Apagar “${salvos[aberto].d.nome || 'Sem nome'}” dos produtos salvos?`)) return;
+  salvos.splice(aberto, 1); guardar(); lista();
 });
 $('salvar').addEventListener('click', () => {
   const d = snap(), nome = d.nome.trim();
-  const i = nome ? salvos.findIndex(s => s.d.nome.trim() === nome) : -1;
-  if (i >= 0) salvos[i] = {d}; else salvos.unshift({d});
-  guardar(); $('salvar').textContent = 'Salvo ✓'; setTimeout(() => $('salvar').textContent = 'Salvar produto', 1400);
+  let i = nome ? salvos.findIndex(s => s.d.nome.trim() === nome) : -1;
+  if (i >= 0) salvos[i] = {d}; else { salvos.unshift({d}); i = 0; }
+  guardar(); lista(i); $('salvar').textContent = 'Salvo ✓'; setTimeout(() => $('salvar').textContent = 'Salvar produto', 1400);
 });
-$('limpar').addEventListener('click', () => { $('nome').value = ''; $('custo').value = ''; $('preco').value = ''; $('precoSp').value = ''; $('qtd').value = '1'; render(); $('nome').focus(); });
+$('limpar').addEventListener('click', () => { $('nome').value = ''; $('custo').value = ''; $('preco').value = ''; $('precoSp').value = ''; $('qtd').value = '1'; render(); lista(); $('nome').focus(); });
 
 const abas = [...document.querySelectorAll('.abas button')];
 function abrirAba(id){
@@ -514,7 +520,7 @@ $('f').addEventListener('change', render);
 $('f').addEventListener('submit', e => e.preventDefault());
 
 try { const a = JSON.parse(localStorage.getItem('calcLucro.atual') || 'null'); if (a) load(a); } catch(e){}
-lista(); render();
+render(); lista(salvos.findIndex(s => s.d.nome.trim() && s.d.nome.trim() === $('nome').value.trim()));
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
